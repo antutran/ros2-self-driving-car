@@ -1,12 +1,17 @@
 # UEH CRC 2026 Simulation Round
 
-**Participant:** Nguyen Tuan Kiet
+**Team 7:** Tran Dinh Anh Tuan ([@antutran](https://github.com/antutran)), Nguyen Tuan Kiet
 **School:** University of Economics Ho Chi Minh City (UEH)
 **Faculty:** Institute of Intelligent and Interactive Technologies
 
+## Real car
+
+The code also runs on a car with an NVIDIA Jetson Nano, a CSI camera, a LiDAR and encoder motors.
+Setup: [JETSON_NANO_RUN.md](JETSON_NANO_RUN.md) (Vietnamese).
+
 ## Solution
 
-This repository contains my solution for the UEH Creative Robot Contest 2026
+This repository contains our solution for the UEH Creative Robot Contest 2026
 Simulation Round.
 
 The solution is implemented in the `crc_sim` ROS 2 package and runs through
