@@ -110,9 +110,9 @@ def main():
     video_fps = cap.get(cv2.CAP_PROP_FPS) or 16.0
 
     print("=" * 60)
-    print("🚗 PHÒNG THÍ NGHIỆM XỬ LÝ ẢNH VIDEO - UEH TEAM 7 (CRC 2026)")
-    print(f"🎬 Video: {os.path.basename(video_path)}")
-    print(f"📊 Tổng frames: {total_frames} | FPS gốc: {video_fps:.2f} | Thời lượng: {total_frames / video_fps:.1f}s")
+    print("PHÒNG THÍ NGHIỆM XỬ LÝ ẢNH VIDEO - UEH TEAM 7 (CRC 2026)")
+    print(f"Video: {os.path.basename(video_path)}")
+    print(f"Tổng frames: {total_frames} | FPS gốc: {video_fps:.2f} | Thời lượng: {total_frames / video_fps:.1f}s")
     print("=" * 60)
 
     # Xử lý chọn cảnh bắt đầu
@@ -223,7 +223,7 @@ def main():
                     snap_name = f"snapshot_frame_{curr_frame_idx:04d}.jpg"
                     snap_path = os.path.join(config.SNAPSHOTS_DIR, snap_name)
                     cv2.imwrite(snap_path, dashboard_display)
-                    print(f"\n📸 [LƯU ẢNH] Đã lưu snapshot tại: {snap_path}")
+                    print(f"\n[LƯU ẢNH] Đã lưu snapshot tại: {snap_path}")
                 elif key == ord("r"):  # Phím R: Về đầu
                     cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
                     curr_frame_idx = 0
@@ -244,18 +244,18 @@ def main():
         cap.release()
         if writer:
             writer.release()
-            print(f"✅ [HOÀN TẤT] File video đã lưu thành công: {args.save_video}")
+            print(f"[HOÀN TẤT] File video đã lưu thành công: {args.save_video}")
         if not args.headless:
             cv2.destroyAllWindows()
 
     elapsed = time.time() - t_start
     print("\n" + "=" * 60)
-    print("📈 TỔNG KẾT HIỆU NĂNG XỬ LÝ ẢNH:")
-    print(f"⏱️ Tổng thời gian: {elapsed:.2f}s | Khung hình xử lý: {frames_processed}")
+    print("TỔNG KẾT HIỆU NĂNG XỬ LÝ ẢNH:")
+    print(f"Tổng thời gian: {elapsed:.2f}s | Khung hình xử lý: {frames_processed}")
     if frames_processed > 0:
-        print(f"⚡ Tốc độ xử lý trung bình: {frames_processed / elapsed:.1f} FPS")
-        print(f"🛣️ Tỉ lệ bám làn thành công: {tracked_count / frames_processed * 100:.1f}% ({tracked_count}/{frames_processed})")
-        print(f"🚦 Thống kê đèn giao thông: Xanh={tl_counts['GREEN']}, Đỏ={tl_counts['RED']}, Vàng={tl_counts['YELLOW']}")
+        print(f"Tốc độ xử lý trung bình: {frames_processed / elapsed:.1f} FPS")
+        print(f"Tỉ lệ bám làn thành công: {tracked_count / frames_processed * 100:.1f}% ({tracked_count}/{frames_processed})")
+        print(f"Thống kê đèn giao thông: Xanh={tl_counts['GREEN']}, Đỏ={tl_counts['RED']}, Vàng={tl_counts['YELLOW']}")
     print("=" * 60)
 
 

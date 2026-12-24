@@ -28,7 +28,7 @@ from video_vision_lab.processor import VisionPipeline
 
 def run_tests():
     print("=" * 70)
-    print("🧪 KIỂM THỬ THỊ GIÁC MÁY TÍNH TRÊN 6 KỊCH BẢN THỰC TẾ (VIDEO MOV)")
+    print("KIỂM THỬ THỊ GIÁC MÁY TÍNH TRÊN 6 KỊCH BẢN THỰC TẾ (VIDEO MOV)")
     print("=" * 70)
 
     if not os.path.exists(config.DEFAULT_VIDEO_PATH):
@@ -80,7 +80,7 @@ def run_tests():
             "snapshot": out_name,
         })
 
-        print(f"\n✅ Đã kiểm thử [{scene_name}] @ Frame {frame_idx} ({time_sec:.1f}s):")
+        print(f"\nĐã kiểm thử [{scene_name}] @ Frame {frame_idx} ({time_sec:.1f}s):")
         print(f"   - Bám làn: {res.lane_status} | Sai số lái: {res.steering_error:+.1f}px | Góc: {res.heading_angle:+.1f}°")
         print(f"   - Đèn giao thông: {res.traffic_light_state} (Độ tin cậy: {res.traffic_light_confidence:.2f})")
         print(f"   - Vạch dừng / Đi bộ: Stop={res.stop_line_detected}, Crosswalk={res.crosswalk_detected}")
@@ -89,14 +89,14 @@ def run_tests():
     cap.release()
 
     print("\n" + "=" * 70)
-    print("📊 BẢNG TỔNG HỢP KẾT QUẢ KIỂM THỬ:")
+    print("BẢNG TỔNG HỢP KẾT QUẢ KIỂM THỬ:")
     print(f"{'Kịch bản':<24} | {'Frame':<6} | {'Bám làn':<12} | {'Đèn':<8} | {'Vạch dừng':<10} | {'Độ trễ':<8}")
     print("-" * 70)
     for r in results_summary:
         stop_str = "CÓ" if (r["stop_line"] or r["crosswalk"]) else "KHÔNG"
         print(f"{r['scene']:<24} | {r['frame']:<6} | {r['lane_status']:<12} | {r['tl_state']:<8} | {stop_str:<10} | {r['latency_ms']:<8}")
     print("=" * 70)
-    print(f"📁 Toàn bộ ảnh trực quan kết quả đã được lưu tại:")
+    print(f"Toàn bộ ảnh trực quan kết quả đã được lưu tại:")
     print(f"   {config.SNAPSHOTS_DIR}")
 
 

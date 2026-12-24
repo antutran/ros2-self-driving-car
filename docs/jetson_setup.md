@@ -1,6 +1,6 @@
-# UEH CRC 2026 - Hướng dẫn chạy trên NVIDIA Jetson Nano
+# Chạy xe trên Jetson Nano
 
-Tài liệu này ghi lại toàn bộ quy trình cấu hình, build và vận hành code chính robot UEH Team 7 trên xe thực tế (NVIDIA Jetson Nano).
+Các bước cài đặt, build và chạy code của Team 7 trên xe thật.
 
 ---
 
@@ -65,26 +65,26 @@ car compile
 
 ### Bước 5: Chạy chương trình chính của Robot & Mở quan sát Camera trực tiếp
 
-**Cách 1 (Khuyên dùng - Chạy xe + Bật Web Dashboard quan sát Camera & Pin cùng lúc):**
+**Cách 1: chạy xe kèm trang web xem camera và pin**
 ```bash
 car start "PYTHONUNBUFFERED=1 ros2 launch crc_sim run_with_viewer.launch.py"
 ```
-*(Chương trình tự động chạy ngầm, xe hoạt động và đồng thời phát stream video Web Dashboard).*
+*(Chương trình chạy ngầm. Xe đứng yên cho tới khi bấm START trên trang web.)*
 
-**Cách 2 (Chỉ chạy node điều khiển xe, không bật Web Viewer để tiết kiệm tài nguyên tối đa):**
+**Cách 2: chỉ chạy node điều khiển, không bật trang web**
 ```bash
-car start "PYTHONUNBUFFERED=1 ros2 run crc_sim starter"
+car start "PYTHONUNBUFFERED=1 ros2 run crc_sim starter --ros-args -p auto_start:=true"
 ```
 
 ### Bước 6: Quan sát trực tiếp trên màn hình máy tính / điện thoại
 Mở trình duyệt web (Chrome / Safari) trên máy tính hoặc điện thoại cùng mạng:
-👉 **`http://172.20.10.9:8080/`**  *(hoặc `http://192.168.55.1:8080/` nếu cắm cáp Micro-USB)*
+**`http://172.20.10.9:8080/`**  *(hoặc `http://192.168.55.1:8080/` nếu cắm cáp Micro-USB)*
 
 Trên giao diện Web bạn có thể:
-- 📺 **Song song (Dual View):** Xem cả 2 màn hình cùng lúc (Mắt camera xe thật + Phân tích vạch làn xe).
-- 🛣️ **Lane Debug:** Phóng to hình ảnh thuật toán bám làn (Target point, Steering angle, Polyline).
-- 📷 **Mắt Xe (Raw Camera):** Phóng to góc nhìn thực tế 640x480 từ camera IMX219 trên xe.
-- ⚡ **Telemetry thời gian thực:** Hiển thị liên tục phần trăm Pin, điện áp (V), và vận tốc xe ($v, w$).
+- **Song song (Dual View):** Xem cả 2 màn hình cùng lúc (Mắt camera xe thật + Phân tích vạch làn xe).
+- **Lane Debug:** Phóng to hình ảnh thuật toán bám làn (Target point, Steering angle, Polyline).
+- **Mắt Xe (Raw Camera):** Phóng to góc nhìn thực tế 640x480 từ camera IMX219 trên xe.
+- **Telemetry thời gian thực:** Hiển thị liên tục phần trăm Pin, điện áp (V), và vận tốc xe ($v, w$).
 
 ### Bước 7: Theo dõi log thực thi trên terminal
 ```bash
@@ -117,9 +117,9 @@ Nhấn `Ctrl + C` để dừng.
 
 ## 5. Lưu ý an toàn & Xử lý sự cố (Troubleshooting)
 
-1. **Tại sao khi đặt robot trên bàn, bánh xe chưa quay?**
-   - **Cơ chế An toàn 1 - Initial Acquire:** Code chính (`starter_node.py`) áp dụng cơ chế khóa làn ban đầu. Khi xe ở trên bàn (không có vạch kẻ làn đường màu trắng), node ở trạng thái `ACQUIRE 0/3` và chủ động giữ `v=0, w=0` để đảm bảo an toàn. Khi đặt vào sa bàn có vạch line trắng, node sẽ chuyển sang `RIGHT POLYLINE LOCKED` và bắt đầu điều khiển xe chạy.
-   - **Cơ chế An toàn 2 - Obstacle Safety:** Nếu LiDAR phát hiện vật thể phía trước trong khoảng cách < 0.30 m (`stop_distance`), node sẽ kích hoạt `OBSTACLE STOP`.
+1. **Bánh xe không quay:**
+   - Xe đang chờ lệnh START. Bấm START trên trang web.
+   - LiDAR thấy vật cản gần hơn 0.28 m (`stop_distance`) thì xe dừng.
 2. **Điện áp pin:**
    - Kiểm tra điện áp pin qua topic `/voltage`: `docker exec crc_car bash -c "source /opt/ros/humble/setup.bash && export ROS_DOMAIN_ID=5 && ros2 topic echo /voltage --once"`
    - Nếu điện áp xuống dưới 11.0V, cần sạc pin để tránh sụt áp gây reset Jetson Nano khi motor khởi động.

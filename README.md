@@ -1,73 +1,50 @@
-# UEH CRC 2026 Simulation Round
+# ROS 2 self-driving car
 
-**Team 7:** Tran Dinh Anh Tuan ([@antutran](https://github.com/antutran)), Nguyen Tuan Kiet
-**School:** University of Economics Ho Chi Minh City (UEH)
-**Faculty:** Institute of Intelligent and Interactive Technologies
+Our car for the UEH Creative Robot Contest 2026 (Team 7). It runs ROS 2 on a Jetson Nano, follows the right lane line with a camera and stops for obstacles with a LiDAR.
 
-## Real car
+![Lane line and green light found in a video from the contest track](docs/lane_and_light.jpg)
 
-The code also runs on a car with an NVIDIA Jetson Nano, a CSI camera, a LiDAR and encoder motors.
-Setup: [JETSON_NANO_RUN.md](JETSON_NANO_RUN.md) (Vietnamese).
+*Testing the lane and traffic light detection on a video from the contest track.*
 
-## Solution
+## Hardware
 
-This repository contains our solution for the UEH Creative Robot Contest 2026
-Simulation Round.
+- NVIDIA Jetson Nano 4 GB
+- IMX219 CSI camera, 640 x 480 at 30 fps
+- RPLIDAR C1
+- Yahboom ROS board V3.0, JGB37-520 motors (1:30, with encoder), 65 mm wheels
 
-The solution is implemented in the `crc_sim` ROS 2 package and runs through
-the `starter` node.
+## How it drives
 
-The simulator must already be running before starting the solution.
+The main program is `src/crc_sim/crc_sim/starter_node.py`. It runs 20 times per second.
 
-## Run the Solution
+- It looks only for the right lane line, in `lane_detector.py`. A top-hat filter removes the glare of the ceiling lights on the dark track.
+- A PD controller (Kp = 0.0035, Kd = 0.0008) and the gyro keep the car in its lane. It drives at 0.38 m/s on straights and 0.18 m/s in corners.
+- When the line is lost it slows to 0.16 m/s and goes on until the line is back.
+- It stops when the LiDAR sees something closer than 0.28 m. After the tunnel it can also drive around a stopped car.
+- When it sees the ramp sign, it holds its heading with the IMU and drives at 0.42 m/s for 5 seconds.
+- A web page shows the camera, the lane view, speed and battery. The car waits until START is pressed there.
 
-From a shell inside the provided simulation environment, run:
+## Run
 
-```bash
-ros2 run crc_sim starter
-```
-
-This is the only command required to start the submitted solution.
-
-## Dependencies
-
-No additional external model files are required.
-
-The solution uses the ROS 2 and Python dependencies provided by the official
-simulation environment, including ROS 2 Humble, OpenCV, NumPy, and `cv_bridge`.
-
-## Debug Camera Views
-
-The following commands are optional and are used only for visualization and
-debugging. They are NOT required to run the submitted solution.
-
-### Lane Tracking Debug View
+On the car, after the setup in [docs/jetson_setup.md](docs/jetson_setup.md) (Vietnamese):
 
 ```bash
-ros2 run rqt_image_view rqt_image_view /lane_debug/image
+python3 deploy_to_jetson.py   # from the computer: copy src/ to the car and build
+car start "PYTHONUNBUFFERED=1 ros2 launch crc_sim run_with_viewer.launch.py"   # on the car
 ```
 
-This view shows the lane detection and lane-following debug output.
+Then open `http://<car-ip>:8080` and press START. The values to tune are in [docs/tuning.md](docs/tuning.md).
 
-### Perception Debug View
+## Folders
 
-```bash
-ros2 run rqt_image_view rqt_image_view /detection_debug/image
-```
+- `src/crc_sim/`: our driving code, in the package given by the contest
+- `video_vision_lab/`: lane, traffic light and sign detection tested on a recorded video
+- `analysis/`: speed and path measurements from the simulator
+- `lane_fix/`: an earlier version of the lane following
+- `simulation_round/`: report and video of Nguyen Tuan Kiet's entry in the simulation round
 
-This view shows traffic-sign, traffic-light, pedestrian, and perception debug
-output.
+## Team and credits
 
-### Raw Robot Camera
+Tran Dinh Anh Tuan and Nguyen Tuan Kiet, University of Economics Ho Chi Minh City (UEH).
 
-```bash
-ros2 run rqt_image_view rqt_image_view /camera/image_raw
-```
-
-## Notes
-
-- Debug image topics are visualization outputs only.
-- Debug viewers are not required for the controller to operate.
-- The simulator must be started before running `ros2 run crc_sim starter`.
-- The solution uses the robot camera, LiDAR, odometry, and IMU interfaces used
-  by the submitted controller.
+`crc_car/`, `src/crc_team/` and `UEH_CRC_2026_Student_Kit/` were provided by the contest organizers.

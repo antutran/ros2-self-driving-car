@@ -254,7 +254,7 @@ class Starter(Node):
             self.d_error_filtered = 0.0
             self.current_speed = 0.0
             self.start_launch_time = time.time()
-            self.get_logger().info('🚀 [LENH WEB] XUAT PHAT (START)! Khoi hanh em ai (Soft-Launch)...')
+            self.get_logger().info('[LENH WEB] XUAT PHAT (START)! Khoi hanh em ai (Soft-Launch)...')
             self.publish_car_status()
         elif cmd in ('stop', 'pause', 'halt'):
             self.control_mode = 'AUTO'
@@ -265,7 +265,7 @@ class Starter(Node):
             self.prev_error = None
             self.d_error_filtered = 0.0
             self.current_speed = 0.0
-            self.get_logger().info('🛑 [LENH WEB] DUNG XE (STOP)! Chuyen sang trang thai STANDBY.')
+            self.get_logger().info('[LENH WEB] DUNG XE (STOP)! Chuyen sang trang thai STANDBY.')
             self.publish_car_status()
         elif cmd in ('manual', 'teleop', 'calib'):
             self.control_mode = 'MANUAL'
@@ -276,7 +276,7 @@ class Starter(Node):
             self.prev_error = None
             self.d_error_filtered = 0.0
             self.current_speed = 0.0
-            self.get_logger().info('🎮 [LENH WEB] CHE DO THU CONG (MANUAL CALIB)! Nhuong quyen /cmd_vel.')
+            self.get_logger().info('[LENH WEB] CHE DO THU CONG (MANUAL CALIB)! Nhuong quyen /cmd_vel.')
             self.publish_car_status()
 
     def publish_car_status(self):

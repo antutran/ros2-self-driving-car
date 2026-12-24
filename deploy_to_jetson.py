@@ -1,15 +1,10 @@
 #!/usr/bin/env python3
 """
-Script tự động đẩy toàn bộ code từ máy tính lên Jetson Orin (172.20.10.2)
-Tự động nhập mật khẩu, đồng bộ tất cả workspace trên Jetson và chạy car compile.
+Script tự động đẩy toàn bộ code từ máy tính lên Jetson
+Hỏi mật khẩu (hoặc lấy từ biến JETSON_PASS), đồng bộ tất cả workspace trên Jetson và chạy car compile.
 """
 
-import os
-import pty
-import select
-import sys
-import time
-
+import getpass
 import os
 import pty
 import select
@@ -19,7 +14,7 @@ import time
 
 JETSON_IPS = ["172.20.10.2", "192.168.55.1"]
 JETSON_USER = os.environ.get("JETSON_USER", "jetson")
-JETSON_PASS = os.environ.get("JETSON_PASS", "jetson")
+JETSON_PASS = os.environ.get("JETSON_PASS") or getpass.getpass("Mật khẩu Jetson: ")
 WORKSPACE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 def check_ip(ip):
@@ -64,28 +59,28 @@ def run_cmd_pty(args, password=JETSON_PASS):
 
 def main():
     target_ip = get_reachable_ip()
-    print(f"🔍 Đang kiểm tra kết nối tới Jetson ({target_ip})...")
+    print(f"Đang kiểm tra kết nối tới Jetson ({target_ip})...")
     if not check_ip(target_ip):
-        print(f"❌ Không thể ping thấy Jetson tại {target_ip}!")
-        print("💡 Hãy kiểm tra:")
+        print(f"Không thể ping thấy Jetson tại {target_ip}!")
+        print("Hãy kiểm tra:")
         print("   1. Bạn đã kết nối vào đúng mạng Wi-Fi của xe (Hotspot 172.20.10.x) chưa?")
         print("   2. Hoặc cắm cáp Micro-USB nối từ máy tính vào Jetson (IP 192.168.55.1).")
         sys.exit(1)
 
-    print(f"🚀 [1/3] Đóng gói mã nguồn src/ tại: {WORKSPACE_DIR}")
+    print(f"[1/3] Đóng gói mã nguồn src/ tại: {WORKSPACE_DIR}")
     tar_path = "/tmp/ueh_team7_src.tar.gz"
     res = os.system(f"cd {WORKSPACE_DIR} && COPYFILE_DISABLE=1 tar -czf {tar_path} src/")
     if res != 0:
-        print("❌ Lỗi đóng gói thư mục src/")
+        print("Lỗi đóng gói thư mục src/")
         sys.exit(1)
 
-    print(f"\n📡 [2/3] Đẩy tệp tin sang Jetson ({JETSON_USER}@{target_ip})...")
+    print(f"\n[2/3] Đẩy tệp tin sang Jetson ({JETSON_USER}@{target_ip})...")
     ok = run_cmd_pty(['scp', '-o', 'ConnectTimeout=5', '-o', 'StrictHostKeyChecking=no', tar_path, f'{JETSON_USER}@{target_ip}:{tar_path}'])
     if not ok:
-        print("\n❌ LỖI: Không thể gửi file sang Jetson! Vui lòng kiểm tra kết nối.")
+        print("\nLỖI: Không thể gửi file sang Jetson! Vui lòng kiểm tra kết nối.")
         sys.exit(1)
 
-    print(f"\n⚙️  [3/3] Giải nén vào /home/{JETSON_USER}/UEH_Team7/ và biên dịch 'car compile'...")
+    print(f"\n[3/3] Giải nén vào /home/{JETSON_USER}/UEH_Team7/ và biên dịch 'car compile'...")
     remote_script = f"""
 tar -xzf {tar_path} -C /home/{JETSON_USER}/UEH_Team7/
 rm -f {tar_path}
@@ -98,11 +93,11 @@ car compile
 """
     ok = run_cmd_pty(['ssh', '-tt', '-o', 'ConnectTimeout=5', '-o', 'StrictHostKeyChecking=no', f'{JETSON_USER}@{target_ip}', remote_script])
     if not ok:
-        print("\n❌ LỖI: Biên dịch trên Jetson thất bại!")
+        print("\nLỖI: Biên dịch trên Jetson thất bại!")
         sys.exit(1)
 
-    print(f"\n✅ HOÀN TẤT ĐỒNG BỘ LÊN JETSON ({target_ip})!")
-    print("👉 Bây giờ trên terminal của Jetson bạn chỉ cần chạy:")
+    print(f"\nHOÀN TẤT ĐỒNG BỘ LÊN JETSON ({target_ip})!")
+    print("Bây giờ trên terminal của Jetson bạn chỉ cần chạy:")
     print('   car start "PYTHONUNBUFFERED=1 ros2 launch crc_sim run_with_viewer.launch.py"')
 
 if __name__ == '__main__':
